@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <WiFi.h>
+#include <esp_wifi.h> // Required for disabling power saving
 #include <micro_ros_platformio.h>
 
 #include <rcl/rcl.h>
@@ -16,7 +17,7 @@ char ssid[] = "PRABHU";
 char password[] = "kee129..";
 
 // micro-ROS Agent (PC running micro-ROS agent)
-IPAddress agent_ip(10,52,106,239);   // CHANGE THIS
+IPAddress agent_ip(10, 239, 213, 239); // Corrected to match your working boards
 uint16_t agent_port = 8888;
 
 // DHT11 sensor pin
@@ -104,6 +105,9 @@ void setup()
 
   delay(2000);
 
+  // Force Wi-Fi to stay awake for multi-node setups to prevent UDP packet drops
+  esp_wifi_set_ps(WIFI_PS_NONE);
+
   allocator = rcl_get_default_allocator();
 
   // Initialize micro-ROS support
@@ -139,7 +143,7 @@ void setup()
   );
 
   // Create timer (1 Hz)
-  const unsigned int timer_timeout = 1000;
+  const unsigned int timer_timeout = 500;
   RCCHECK(
     rclc_timer_init_default(
       &timer,
@@ -177,5 +181,3 @@ void loop()
 
   delay(10);
 }
-
-
